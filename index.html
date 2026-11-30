@@ -240,9 +240,10 @@ main{padding:0 0 40px}
 .mpage.read{background:var(--done)}
 .mpn{text-align:center;color:var(--gold);font-family:Amiri,serif;font-size:15px;margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .juzg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin-top:14px}
+.jz{min-height:64px}
 .jz{border:1px solid var(--line);background:var(--card);border-radius:12px;cursor:pointer;min-height:56px;display:grid;place-items:center;align-content:center;gap:0;padding:4px 2px}
-.jz b{font-family:Amiri,serif;font-size:20px;color:var(--g);line-height:1.1}
-.jz small{font-size:11px;color:var(--mute);line-height:1.2}
+.jz b{font-family:Amiri,serif;font-size:19px;color:var(--g);line-height:1.2;white-space:nowrap}
+.jz small{font-size:11px;color:var(--mute);line-height:1.3;text-align:center}
 .jz .mini{width:70%;height:4px;background:var(--panel);border-radius:2px;overflow:hidden;margin-top:3px}
 .jz .mini i{display:block;height:100%;background:var(--gold)}
 .jz.done{background:var(--g);border-color:var(--g)}
@@ -250,7 +251,7 @@ main{padding:0 0 40px}
 .jz.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
 .hist{list-style:none;margin:10px 0 0;padding:0}
 .hist li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
-@media(max-width:600px){.juzg{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:600px){.juzg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* log */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:13px;color:var(--mute);line-height:1.4}
@@ -597,7 +598,7 @@ const DEF=[
 ['q15',2,'أذكار بعد الصلوات الخمس','<a href="#adhkar" data-go="salah">افتحها مع العدّاد</a>، وتُعلَّم تلقائيًا بعد الخمس'],
 ['q8',2,'الاستغفار','<a href="#tasbih" data-ph="0">افتح السبحة</a>'],
 ['q9',2,'الصلاة على النبي ﷺ','<a href="#tasbih" data-ph="6">افتح السبحة</a>'],
-['q10',2,'الحوقلة والباقيات الصالحات','لا حول ولا قوة إلا بالله'],
+['q10',2,'الحوقلة والباقيات الصالحات','<a href="#tasbih" data-ph="5">افتح السبحة</a>'],
 ['q11',3,'أذكار المساء','<a href="#adhkar" data-go="masa">افتحها مع العدّاد</a>'],
 ['q12',3,'سورة البقرة','<a href="#baqara">تتبّع الصفحات</a>'],
 ['q13',4,'أذكار النوم','<a href="#adhkar" data-go="nawm">افتحها مع العدّاد</a>'],
@@ -606,7 +607,7 @@ const DEF=[
 ['q1',5,'قيام الليل أو الوتر','ولو ركعتين'],
 ['q2',5,'استغفار ودعاء في الثلث الأخير','«هل من داع فأستجيب له»']
 ].map(([id,s,a,b])=>({id,s,a,b,d:1}));
-let items=load('w.items',null);if(items&&!load('w.ver',0)){const M=[5,0,1,2,3,4];items.forEach(x=>{x.s=M[x.s]??x.s})}items=items||DEF.map(x=>({...x}));items.forEach(x=>{if(x.id==='q14')x.b=''});if(load('w.ver',0)<4){if(!items.find(x=>x.id==='q15'))items.splice(Math.max(0,items.findIndex(x=>x.s===3)),0,{id:'q15',s:2,a:'أذكار بعد الصلوات الخمس',b:DEF.find(x=>x.id==='q15').b,d:1});items.forEach(x=>{if(x.id==='q16'||x.id==='q6')x.b=DEF.find(y=>y.id===x.id).b});if(!items.find(x=>x.id==='q16'))items.push({id:'q16',s:5,a:'عند الاستيقاظ لقيام الليل',b:DEF.find(x=>x.id==='q16').b,d:1});const L5=items.filter(x=>x.s===5),o=items.filter(x=>x.s!==5);L5.sort((a,b)=>a.id==='q16'?-1:b.id==='q16'?1:0);items=[...o,...L5]}if(load('w.ver',0)<3){put('w.cnt',{});const dd=load('w.days',{});Object.values(dd).forEach(d=>{d.c={}});put('w.days',dd)}put('w.items',items);put('w.ver',4);
+let items=load('w.items',null);if(items&&!load('w.ver',0)){const M=[5,0,1,2,3,4];items.forEach(x=>{x.s=M[x.s]??x.s})}items=items||DEF.map(x=>({...x}));items.forEach(x=>{if(x.id==='q14')x.b=''});if(load('w.ver',0)<4){if(!items.find(x=>x.id==='q15'))items.splice(Math.max(0,items.findIndex(x=>x.s===3)),0,{id:'q15',s:2,a:'أذكار بعد الصلوات الخمس',b:DEF.find(x=>x.id==='q15').b,d:1});items.forEach(x=>{if(x.id==='q16'||x.id==='q6'||x.id==='q10')x.b=DEF.find(y=>y.id===x.id).b});if(!items.find(x=>x.id==='q16'))items.push({id:'q16',s:5,a:'عند الاستيقاظ لقيام الليل',b:DEF.find(x=>x.id==='q16').b,d:1});const L5=items.filter(x=>x.s===5),o=items.filter(x=>x.s!==5);L5.sort((a,b)=>a.id==='q16'?-1:b.id==='q16'?1:0);items=[...o,...L5]}if(load('w.ver',0)<3){put('w.cnt',{});const dd=load('w.days',{});Object.values(dd).forEach(d=>{d.c={}});put('w.days',dd)}put('w.items',items);put('w.ver',4);
 const days=load('w.days',{});
 const day=()=>days[TK]||(days[TK]={t:{},c:{},bp:[],tsb:{}});
 const cnts=load('w.cnt',{});
@@ -841,7 +842,7 @@ const kp=day().kp||0,tg=target();$('khToday').textContent=kp>=tg?`أتممت و�
 $('khPlan').value=String(kh.plan);
 const el=Math.max(1,Math.round((Date.now()-kh.start)/864e5)+1),left=Math.max(0,kh.plan-el+1),rem=604-Math.min(604,kh.p-1)-(kh.j.length?0:0);
 $('khPace').textContent=`نحو ${ar(tg)} صفحة يوميًا لتختم في ${kh.plan===30?'شهر':kh.plan===60?'شهرين':ar(kh.plan)+(kh.plan<=10?' أيام':' يومًا')}. بقي من مدتك ${ar(left)} ${left===1?'يوم':left===2?'يومان':left<=10?'أيام':'يومًا'}.`;
-$('khGrid').innerHTML=Array.from({length:30},(_,i)=>{const done=kh.j.includes(i),a=JS[i],b=JS[i+1]-1,prog=done?1:(kh.p>a&&kh.p<=b+1?(kh.p-a)/(b-a+1):0);return `<button class="jz${done?' done':''}${i===cz&&!done?' cur':''}" data-jz="${i}" aria-label="الجزء ${ar(i+1)}"><b>${ar(i+1)}</b><small>${ar(a)}–${ar(b)}</small>${!done&&prog>0?`<span class="mini"><i style="width:${prog*100}%"></i></span>`:''}</button>`}).join('');
+$('khGrid').innerHTML=Array.from({length:30},(_,i)=>{const done=kh.j.includes(i),a=JS[i],b=JS[i+1]-1,prog=done?1:(kh.p>a&&kh.p<=b+1?(kh.p-a)/(b-a+1):0);return `<button class="jz${done?' done':''}${i===cz&&!done?' cur':''}" data-jz="${i}" aria-label="الجزء ${ar(i+1)}"><b>اليوم ${ar(kh.plan===30?i+1:Math.floor((a-1)/(604/kh.plan))+1)}</b><small>الجزء ${ar(i+1)} · ${ar(a)}–${ar(b)}</small>${!done&&prog>0?`<span class="mini"><i style="width:${prog*100}%"></i></span>`:''}</button>`}).join('');
 $('khHist').innerHTML=kh.hist.length?`<h3 class="dh2"><svg><use href="#star"/></svg>ختماتك</h3><ul class="hist">${kh.hist.map((h,i)=>`<li><span>الختمة ${ar(kh.hist.length-i)}</span><span class="mute">${new Date(h.d).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})} · في ${ar(h.days)} ${h.days===1?'يوم':h.days===2?'يومين':h.days<=10?'أيام':'يومًا'}</span></li>`).join('')}</ul>`:''};
 $('khGrid').addEventListener('click',e=>{const b=e.target.closest('[data-jz]');if(!b)return;const z=+b.dataset.jz,i=kh.j.indexOf(z);if(i<0){kh.j.push(z);khAdd(JS[z+1]-JS[z]);if(kh.p>=JS[z]&&kh.p<JS[z+1])kh.p=JS[z+1];while(kh.j.includes(juzOf(kh.p))&&kh.p<605)kh.p=JS[juzOf(kh.p)+1]}else kh.j.splice(i,1);saveKh();if(kh.j.length>=30)khFinish();drawKh();checkBadges()});
 $('khPlus').addEventListener('click',()=>{khMarkPage(Math.min(604,kh.p));drawKh()});
