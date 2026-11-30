@@ -1,0 +1,9 @@
+{
+  "appId": "com.salim.wird",
+  "appName": "وِرد اليوم",
+  "webDir": "www",
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#0d4a3a" }
+  }
+}
