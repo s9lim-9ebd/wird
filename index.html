@@ -600,7 +600,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const kd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const now=new Date();const H=now.getHours();
 const load=(k,f)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?f:v}catch(e){return f}};
-const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const put=(k,v)=>{if(k==='w.items'&&Array.isArray(v))v=v.filter(x=>x.id!=='q17');try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* prayer times: works for any place, with per-country methods */
 const CITIES=[
 ['الرميل، وادي بني خالد',22.62,59.08,'Asia/Muscat','عُمان'],['مسقط',23.588,58.383,'Asia/Muscat','عُمان'],['صلالة',17.015,54.092,'Asia/Muscat','عُمان'],['صحار',24.347,56.709,'Asia/Muscat','عُمان'],['نزوى',22.933,57.533,'Asia/Muscat','عُمان'],['صور',22.567,59.529,'Asia/Muscat','عُمان'],['إبراء',22.691,58.533,'Asia/Muscat','عُمان'],['البريمي',24.25,55.79,'Asia/Muscat','عُمان'],
@@ -679,6 +679,7 @@ const DEF=[
 ['q2',5,'استغفار ودعاء في الثلث الأخير','«هل من داع فأستجيب له»']
 ].map(([id,s,a,b])=>({id,s,a,b,d:1}));
 let items=load('w.items',null);if(items&&!load('w.ver',0)){const M=[5,0,1,2,3,4];items.forEach(x=>{x.s=M[x.s]??x.s})}items=items||DEF.map(x=>({...x}));items.forEach(x=>{if(x.id==='q14')x.b=''});if(load('w.ver',0)<4){if(!items.find(x=>x.id==='q15'))items.splice(Math.max(0,items.findIndex(x=>x.s===3)),0,{id:'q15',s:2,a:'أذكار بعد الصلوات الخمس',b:DEF.find(x=>x.id==='q15').b,d:1});items.forEach(x=>{if(x.id==='q16'||x.id==='q6'||x.id==='q10')x.b=DEF.find(y=>y.id===x.id).b});if(!items.find(x=>x.id==='q16'))items.push({id:'q16',s:5,a:'عند الاستيقاظ لقيام الليل',b:DEF.find(x=>x.id==='q16').b,d:1});const L5=items.filter(x=>x.s===5),o=items.filter(x=>x.s!==5);L5.sort((a,b)=>a.id==='q16'?-1:b.id==='q16'?1:0);items=[...o,...L5]}if(load('w.ver',0)<3){put('w.cnt',{});const dd=load('w.days',{});Object.values(dd).forEach(d=>{d.c={}});put('w.days',dd)}if(load('w.ver',0)<5)items.forEach(x=>{if(x.id==='q10'||x.id==='q6'||x.id==='q16')x.b=DEF.find(y=>y.id===x.id).b});put('w.items',items);put('w.ver',5);
+const FRI=WD.getDay()===5,KAHF={id:'q17',s:1,a:'سورة الكهف (يوم الجمعة)',b:'<a href="#kahf">اقرأها هنا</a>، «أضاء له من النور ما بين الجمعتين»',d:1};items=items.filter(x=>x.id!=='q17');if(FRI){const i=items.findIndex(x=>x.s>1);items.splice(i<0?items.length:i,0,KAHF)}
 const days=load('w.days',{});
 const day=()=>days[TK]||(days[TK]={t:{},c:{},bp:[],tsb:{}});
 const cnts=load('w.cnt',{});
@@ -992,10 +993,10 @@ try{if(MMODE==='kh'){const P=Math.min(604,kh.KP||kh.p),ay=await getPage(P);let h
 ay.forEach(a=>{if(a[0]===1){flush();h+=`<p class="msura">${a[4]}</p>`+(a[3]!==1&&a[3]!==9?'<p class="mbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>':'')}run.push(a)});flush();
 $('mTitle2').textContent=`الصفحة ${ar(P)}`;$('mSub').textContent=`الجزء ${ar(juzOf(P)+1)}، ${ay[0][4]}`;pg.className='mpage'+(P<kh.p?' read':'');pg.innerHTML=h;
 $('mPrevP').disabled=P<=1;$('mNextP').disabled=P>=604;$('mActs').hidden=false;$('mDone').textContent=P>=604?'قرأتها، وأتممت الختمة':'قرأتها، الصفحة التالية';$('mBack').href='#baqara';$('mBack').textContent='رجوع إلى الختمة';return}
-if(MMODE==='ys'||MMODE==='qy'){const Y=MMODE==='ys',SN=Y?'سورة يس':'سورة القيامة',a=await getSurah(Y?36:75);const pgs=[...new Set(a.map(x=>x[2]))];
-$('mTitle2').textContent=SN;$('mSub').textContent=`${ar(a.length)} آية، ${pgs.length>1?'الصفحات '+ar(pgs[0])+' إلى '+ar(pgs[pgs.length-1]):'الصفحة '+ar(pgs[0])}`;pg.className='mpage';
+if(MMODE==='ys'||MMODE==='qy'||MMODE==='kf'){const Y=MMODE==='ys',K=MMODE==='kf',SN=Y?'سورة يس':K?'سورة الكهف':'سورة القيامة',a=await getSurah(Y?36:K?18:75);const pgs=[...new Set(a.map(x=>x[2]))];
+$('mTitle2').textContent=SN;$('mSub').textContent=`${ar(a.length)} آية، ${pgs.length>1?'الصفحات '+ar(pgs[0])+' إلى '+ar(pgs[pgs.length-1]):'الصفحة '+ar(pgs[0])}`;pg.className='mpage'+(K&&day().t.q17?' read':'');
 pg.innerHTML=`<p class="msura">${SN}</p><p class="mbism">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>`+pgs.map(P=>`<p class="mtext">${ayHTML(a.filter(x=>x[2]===P))}</p><p class="mpn">${ar(P)}</p>`).join('');
-$('mPrevP').disabled=true;$('mNextP').disabled=true;$('mActs').hidden=false;$('mDone').textContent='قرأتها، الحمد لله';$('mBack').href=Y?'#r-yasin':'#r-mumin';$('mBack').textContent=Y?'رجوع إلى سورة يس':'رجوع إلى محاور دعاء المؤمن';return}
+$('mPrevP').disabled=true;$('mNextP').disabled=true;$('mActs').hidden=false;$('mDone').textContent='قرأتها، الحمد لله';$('mBack').href=Y?'#r-yasin':K?'#today':'#r-mumin';$('mBack').textContent=Y?'رجوع إلى سورة يس':K?'رجوع إلى وِرد اليوم':'رجوع إلى محاور دعاء المؤمن';return}
 if(MMODE==='bq'){const a=await getSurah(2),ay=a.filter(x=>x[2]===MP),bp=day().bp||[];
 $('mTitle2').textContent=`الصفحة ${ar(MP)}`;$('mSub').textContent=`سورة البقرة، الآيات ${ar(ay[0][0])} إلى ${ar(ay[ay.length-1][0])}`;
 pg.className='mpage'+(bp.includes(MP)?' read':'');
@@ -1007,7 +1008,7 @@ catch(e){pg.className='mpage';pg.innerHTML='<p style="text-align:center">تحت�
 $('mPage').addEventListener('click',e=>{if(e.target.id==='mRetry')drawMushaf()});
 $('mPrevP').addEventListener('click',()=>{if(MMODE==='kh'){const P=kh.KP||kh.p;if(P>1){kh.KP=P-1;drawMushaf();scrollTo(0,0)}return}if(MP>2){MP--;drawMushaf();scrollTo(0,0)}});
 $('mNextP').addEventListener('click',()=>{if(MMODE==='kh'){const P=kh.KP||kh.p;if(P<604){kh.KP=P+1;drawMushaf();scrollTo(0,0)}return}if(MP<49){MP++;drawMushaf();scrollTo(0,0)}});
-$('mDone').addEventListener('click',()=>{const d=day();if(MMODE==='ys'||MMODE==='qy'){toast('تقبّل الله قراءتك');location.hash='today';return}if(MMODE==='kh'){const P=Math.min(604,kh.KP||kh.p);const before=kh.hist.length;if(P>=kh.p)khMarkPage(P);kh.KP=0;if(kh.hist.length>before){location.hash='today';return}if((d.kp||0)===target()){toast('أتممت وِرد اليوم من الختمة، تقبّل الله');location.hash='today';return}drawMushaf();scrollTo(0,0);return}if(MMODE==='bq'){if(!d.bp.includes(MP))d.bp.push(MP);setBq();checkBadges();if(d.bq){toast('أتممت سورة البقرة اليوم، تقبّل الله منك');location.hash='today';return}const nx=PAGES.find(p=>!d.bp.includes(p));if(nx){MP=nx;drawMushaf();scrollTo(0,0)}}else{d.t.q16=true;stamp();toast('تقبّل الله قيامك');location.hash='today'}});
+$('mDone').addEventListener('click',()=>{const d=day();if(MMODE==='kf'){if(FRI){d.t.q17=true;put('w.days',days);stamp()}toast('تقبّل الله قراءتك، جمعة مباركة');location.hash='today';return}if(MMODE==='ys'||MMODE==='qy'){toast('تقبّل الله قراءتك');location.hash='today';return}if(MMODE==='kh'){const P=Math.min(604,kh.KP||kh.p);const before=kh.hist.length;if(P>=kh.p)khMarkPage(P);kh.KP=0;if(kh.hist.length>before){location.hash='today';return}if((d.kp||0)===target()){toast('أتممت وِرد اليوم من الختمة، تقبّل الله');location.hash='today';return}drawMushaf();scrollTo(0,0);return}if(MMODE==='bq'){if(!d.bp.includes(MP))d.bp.push(MP);setBq();checkBadges();if(d.bq){toast('أتممت سورة البقرة اليوم، تقبّل الله منك');location.hash='today';return}const nx=PAGES.find(p=>!d.bp.includes(p));if(nx){MP=nx;drawMushaf();scrollTo(0,0)}}else{d.t.q16=true;stamp();toast('تقبّل الله قيامك');location.hash='today'}});
 $('rdGrid').addEventListener('dblclick',e=>{const b=e.target.closest('[data-rp]');if(!b)return;MP=+b.dataset.rp;location.hash='mushaf'});
 
 /* ---------- badges ---------- */
@@ -1340,9 +1341,9 @@ document.querySelectorAll('#v-bitaqat .seg button').forEach(b=>b.setAttribute('a
 
 /* ---------- routing ---------- */
 const TABS=['today','adhkar','tasbih','baqara','log','more'],SUB=['sabit','arafa','bitaqat','khulasa'];
-const route=()=>{const h=location.hash.slice(1);const isDoc=!!DOCS[h];const v=isDoc?'doc':h==='mushaf'||h==='imran'||h==='khatma'||h==='yasin'||h==='qiyama'?'mushaf':TABS.includes(h)||SUB.includes(h)?h:'today';if(v==='mushaf'){MMODE=h==='imran'?'im':h==='khatma'?'kh':h==='yasin'?'ys':h==='qiyama'?'qy':'bq';if(h==='khatma')kh.KP=0;drawMushaf()}if(isDoc)drawDoc(h);
+const route=()=>{const h=location.hash.slice(1);const isDoc=!!DOCS[h];const v=isDoc?'doc':h==='mushaf'||h==='imran'||h==='khatma'||h==='yasin'||h==='qiyama'||h==='kahf'?'mushaf':TABS.includes(h)||SUB.includes(h)?h:'today';if(v==='mushaf'){MMODE=h==='imran'?'im':h==='khatma'?'kh':h==='yasin'?'ys':h==='qiyama'?'qy':h==='kahf'?'kf':'bq';if(h==='khatma')kh.KP=0;drawMushaf()}if(isDoc)drawDoc(h);
 [...TABS,...SUB,'doc','mushaf'].forEach(x=>{$('v-'+x).hidden=x!==v});
-const tab=SUB.includes(v)||v==='doc'?'more':v==='mushaf'?(h==='imran'?'today':h==='yasin'||h==='qiyama'?'more':'baqara'):v;
+const tab=SUB.includes(v)||v==='doc'?'more':v==='mushaf'?(h==='imran'||h==='kahf'?'today':h==='yasin'||h==='qiyama'?'more':'baqara'):v;
 if(v==='baqara')drawB();
 document.querySelectorAll('[data-tab]').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===tab?'page':'false'));
 if(v==='log')drawLog();if(v==='today')drawSlots();if(v==='baqara')drawB();if(v==='tasbih')drawT();if(v==='adhkar')drawDk();
@@ -1372,7 +1373,8 @@ const add=(i,at,title,body)=>{if(at>new Date())out.push({id:k*10+i,title,body,at
 add(1,new Date(+t.fajr+20*6e4),'أذكار الصباح','حان وقت أذكار الصباح، صبّحك الله بالخير');
 add(2,new Date(+t.asr+20*6e4),'أذكار المساء','حان وقت أذكار المساء، مسّاك الله بالخير');
 add(3,new Date(+t.isha+90*6e4),'أذكار النوم','لا تنسَ أذكار النوم والوتر');
-add(4,new Date(+t.maghrib+(t2.fajr-t.maghrib)*2/3),'الثلث الأخير','وقت السَّحر، «هل من داعٍ فأستجيب له»')}return out};
+add(4,new Date(+t.maghrib+(t2.fajr-t.maghrib)*2/3),'الثلث الأخير','وقت السَّحر، «هل من داعٍ فأستجيب له»');
+if(dd.getDay()===5)add(5,new Date(+t.sunrise+60*6e4),'سورة الكهف','جمعة مباركة، لا تنسَ قراءة سورة الكهف')}return out};
 $('remIcs').addEventListener('click',()=>{const z=n=>String(n).padStart(2,'0'),u=d=>`${d.getUTCFullYear()}${z(d.getUTCMonth()+1)}${z(d.getUTCDate())}T${z(d.getUTCHours())}${z(d.getUTCMinutes())}00Z`,st=u(new Date());
 const ev=REMS(30).map(r=>['BEGIN:VEVENT',`UID:wird-${u(r.at)}-${r.id%10}@wird`,`DTSTAMP:${st}`,`DTSTART:${u(r.at)}`,`DTEND:${u(new Date(+r.at+10*6e4))}`,`SUMMARY:${r.title}`,`DESCRIPTION:${r.body}`,'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${r.title}`,'TRIGGER:PT0M','END:VALARM','END:VEVENT'].join('\r\n'));
 const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//wird//ar','CALSCALE:GREGORIAN','X-WR-CALNAME:وِرد اليوم',...ev,'END:VCALENDAR'].join('\r\n');
