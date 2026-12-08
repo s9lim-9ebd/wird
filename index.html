@@ -1361,6 +1361,8 @@ route();
 try{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches,top=window.top===window;if(ios&&!sa&&top&&!load('w.a2hs',0))$('a2hs').hidden=false}catch(e){}
 $('a2hsX').addEventListener('click',()=>{$('a2hs').hidden=true;put('w.a2hs',1)});
 /* native app: daily reminders */
+/* moved: send visitors of the old GitHub link to the new home */
+if(/github\.io$/.test(location.hostname)){const b=document.createElement('div');b.style.cssText='position:fixed;inset:auto 12px calc(12px + env(safe-area-inset-bottom,0px)) 12px;z-index:80;background:#0f5b45;color:#f4efe2;border:1px solid #c9a45c;border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.8;box-shadow:0 8px 24px rgba(0,0,0,.25)';b.innerHTML='انتقل التطبيق إلى رابط جديد: <a href="https://wird-alyawm.pages.dev/" style="color:#e8c983;font-weight:700">wird-alyawm.pages.dev</a><br>افتحه وثبّته من جديد على الشاشة الرئيسية. ولنقل سجلك: السجل ← نسخة احتياطية.';document.body.appendChild(b)}
 /* welcome screen (first launch) */
 (()=>{const W=$('wel');if(load('w.welcome',0))return;W.hidden=false;document.body.style.overflow='hidden';let i=0;const S=[...W.querySelectorAll('.ws')],D=[...$('welDots').children];
 const show=()=>{S.forEach((x,k)=>x.classList.toggle('on',k===i));D.forEach((x,k)=>x.classList.toggle('on',k===i));$('welNext').textContent=i===S.length-1?(LOCSET?'ابدأ':'ابدأ بالموقع الحالي'):'التالي';$('welSkip').style.visibility=i===S.length-1?'hidden':'visible'};

@@ -29,7 +29,7 @@ async function vapid(env) {
 async function push(env, sub, keys) {
   const aud = new URL(sub.endpoint).origin;
   const head = b64u(enc(JSON.stringify({ typ: 'JWT', alg: 'ES256' })));
-  const body = b64u(enc(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://s9lim-9ebd.github.io/wird/' })));
+  const body = b64u(enc(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://wird-alyawm.pages.dev/' })));
   const key = await crypto.subtle.importKey('jwk', { ...keys.priv, key_ops: ['sign'] }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
   const sig = b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, enc(head + '.' + body)));
   return fetch(sub.endpoint, { method: 'POST', headers: { Authorization: `vapid t=${head}.${body}.${sig}, k=${keys.pub}`, TTL: '3600', Urgency: 'high', 'Content-Length': '0' } });
