@@ -506,7 +506,7 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px;text-align:center}
 <p class="mute" style="margin:0">أضمن طريقة: تنبّهك حتى والتطبيق مقفل. ينزل ملف فيه تذكيرات ٣٠ يومًا بمواقيت مدينتك، افتحه واضغط «إضافة الكل». كرّرها كل شهر.</p>
 <div class="row"><button class="btn pri" id="remIcs">تنزيل تذكيرات ٣٠ يومًا</button></div>
 <b>٢. إشعارات من التطبيق</b>
-<p class="mute" style="margin:0">تصلك ما دام التطبيق مفتوحًا أو في الخلفية قريبًا. في الآيفون تحتاج أن يكون مثبّتًا على الشاشة الرئيسية.</p>
+<p class="mute" style="margin:0" id="remNote">تصلك ما دام التطبيق مفتوحًا أو في الخلفية قريبًا. في الآيفون تحتاج أن يكون مثبّتًا على الشاشة الرئيسية.</p>
 <div class="row"><button class="btn" id="remOn"></button></div>
 <p class="mute" id="remMsg" aria-live="polite" style="margin:0"></p></div></details>
 <details><summary>نسخة احتياطية لبياناتك</summary>
@@ -782,9 +782,9 @@ const SM=[
 ];
 const SRC='من كتيّب «نور على نور»، جمعه من أذكار الشيخ حمود الصوافي والشيخ سعيد القنوبي والشيخ محمد بن أحمد الهنائي.';
 const L={
-sabah:{src:SRC+' وقتها من طلوع الفجر إلى قبل أذان الظهر بربع ساعة.',items:SM.map(([a,b,n,nt])=>[a,n,nt])},
-masa:{src:SRC+' وقتها بعد العصر أو قبل المغرب، أو بعد المغرب مباشرة إن تأخرت.',items:SM.map(([a,b,n,nt])=>[b||a,n,nt])},
-nawm:{src:SRC,items:[
+sabah:{src:'',items:SM.map(([a,b,n,nt])=>[a,n,nt])},
+masa:{src:'',items:SM.map(([a,b,n,nt])=>[b||a,n,nt])},
+nawm:{src:'',items:[
 ['أستغفر الله',100],
 ['ورد «لا إله إلا الله»',1,'من ١٠ إلى ٢٠ دقيقة أو ١٠٠٠ مرة، ثم دعاء «لا إله إلا الله» للشيخ محمد بن أحمد الهنائي. يمكنك عدّها في السبحة'],
 ['﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾',1,'آية الكرسي، البقرة ٢٥٥'],
@@ -802,7 +802,7 @@ nawm:{src:SRC,items:[
 ['اللهم إني أسلمت نفسي إليك، وفوّضت أمري إليك، ووجّهت وجهي إليك، وألجأت ظهري إليك، رغبة ورهبة إليك، لا ملجأ ولا منجا منك إلا إليك، آمنت بكتابك الذي أنزلت، وبنبيك الذي أرسلت',1,'على وضوء وعلى شقّك الأيمن، واجعلها آخر ما تقول']
 ]}
 };
-L.salah={src:'من كتيّب «نور على نور». تُقال بعد كل فريضة، وتُحسب لكل صلاة على حدة.',items:[
+L.salah={src:'تُقال بعد كل فريضة، وتُحسب لكل صلاة على حدة.',items:[
 ['اللهم إني أعوذ بك من عذاب جهنم، وأعوذ بك من عذاب القبر، وأعوذ بك من فتنة المسيح الدجال، وأعوذ بك من فتنة المحيا والممات',1,'قبل السلام'],
 ['اللهم إني ظلمت نفسي ظلمًا كثيرًا، ولا يغفر الذنوب إلا أنت، فاغفر لي مغفرة من عندك، وارحمني إنك أنت الغفور الرحيم',1,'قبل السلام'],
 ['اللهم اغفر لي ما قدّمت وما أخّرت، وما أسررت وما أعلنت، وما أسرفت، وما أنت أعلم به مني، أنت المقدّم وأنت المؤخّر، لا إله إلا أنت',1,'قبل السلام أو بعده'],
@@ -851,7 +851,7 @@ const tapFocus=()=>{const l=L[cur].items;if(fi<0)return;const [t,n]=l[fi],id=pfx
 if(v+1>=m){clearTimeout(adv);adv=setTimeout(()=>{fi=firstOpen();if(fi<0&&cur!=='salah'){const d=day(),q={sabah:'q4',masa:'q11',nawm:'q13'}[cur];if(q){d.t[q]=true;stamp()}checkBadges();toast(cur==='sabah'?'أتممت أذكار الصباح، حفظك الله':cur==='masa'?'أتممت أذكار المساء، حفظك الله':'أتممت أذكار النوم، تصبح على خير');location.hash='today';return}if(fi<0&&cur==='salah'){toast('أتممت أذكار صلاة '+PRN[PR]+'، تقبّل الله');checkBadges();location.hash='today';const d=day();if([0,1,2,3,4].every(k=>prDone(d,k))){d.t.q15=true;stamp()}return}if(cur==='salah'){const d=day();if([0,1,2,3,4].every(k=>prDone(d,k))){d.t.q15=true;stamp()}}drawDk();$('fx')?.focus();if(fi<0)checkBadges()},450)}else $('fx')?.focus()};
 $('focus').addEventListener('click',e=>{if(e.target.closest('#fPrev')){fi=Math.max(0,fi-1);drawFocus();return}if(e.target.closest('#fNext')){const l=L[cur].items;fi=fi>=l.length-1?firstOpen():fi+1;drawFocus();return}if(e.target.closest('#again')){const c=day().c;Object.keys(c).filter(k=>k.startsWith(pfx())).forEach(k=>delete c[k]);saveDays();fi=0;drawFocus();return}if(e.target.closest('#fx'))tapFocus()});
 $('focus').addEventListener('keydown',e=>{if(e.target.id==='fx'&&(e.key===' '||e.key==='Enter')){e.preventDefault();tapFocus()}});
-const drawDk=()=>{const l=L[cur],c=day().c;$('lsrc').textContent=l.src;drawWhen();
+const drawDk=()=>{const l=L[cur],c=day().c;$('lsrc').textContent=l.src;$('lsrc').hidden=!l.src;drawWhen();
 ['salah','sabah','masa','nawm'].forEach(k=>$('l-'+k).setAttribute('aria-pressed',k===cur?'true':'false'));$('prRow').hidden=cur!=='salah';if(cur==='salah'){const d=day();$('prRow').innerHTML=PRN.map((n,k)=>`<button class="ss${prDone(d,k)?' full':''}${k===PR?' cur':''}" data-pr="${k}"><b>${n}</b><small>${prDone(d,k)?'تمت':k===PR?'الآن':''}</small></button>`).join('')}
 $('focus').hidden=listMode;$('listBox').hidden=!listMode;$('modeBtn').textContent=listMode?'عرض ذكر واحد':'عرض القائمة كاملة';
 if(!listMode){drawFocus();return}
@@ -1384,10 +1384,27 @@ const url=URL.createObjectURL(new Blob([ics],{type:'text/calendar;charset=utf-8'
 $('remMsg').textContent='نزل الملف. افتحه من التنزيلات واختر «إضافة الكل» إلى التقويم.'});
 const NOTIF='Notification' in window;let remT=[];
 const remDraw=()=>{const on=NOTIF&&Notification.permission==='granted'&&load('w.notif',0);$('remOn').textContent=on?'إيقاف الإشعارات':'تفعيل الإشعارات';$('remOn').classList.toggle('pri',!on)};
-const remArm=()=>{remT.forEach(clearTimeout);remT=[];if(!(NOTIF&&Notification.permission==='granted'&&load('w.notif',0)))return;REMS(2).forEach(r=>{const ms=r.at-new Date();if(ms>0&&ms<2**31-1)remT.push(setTimeout(async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(r.title,{body:r.body,icon:'icon-180.png',tag:'wird'+r.id});else new Notification(r.title,{body:r.body,icon:'icon-180.png'})}catch(e){}},ms))})};
-$('remOn').addEventListener('click',async()=>{if(!NOTIF){$('remMsg').textContent='الإشعارات غير مدعومة هنا. في الآيفون ثبّت التطبيق على الشاشة الرئيسية أولًا، أو استخدم التقويم.';return}
-if(Notification.permission==='granted'&&load('w.notif',0)){put('w.notif',0);remArm();remDraw();$('remMsg').textContent='أُوقفت الإشعارات.';return}
-const pm=await Notification.requestPermission();if(pm==='granted'){put('w.notif',1);remArm();remDraw();$('remMsg').textContent='تم تفعيل الإشعارات.'}else $('remMsg').textContent='لم يُسمح بالإشعارات. فعّلها من الإعدادات ← الإشعارات.'});
+const remArm=()=>{remT.forEach(clearTimeout);remT=[];if(typeof CANPUSH!=='undefined'&&CANPUSH)return;if(!(NOTIF&&Notification.permission==='granted'&&load('w.notif',0)))return;REMS(2).forEach(r=>{const ms=r.at-new Date();if(ms>0&&ms<2**31-1)remT.push(setTimeout(async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(r.title,{body:r.body,icon:'icon-180.png',tag:'wird'+r.id});else new Notification(r.title,{body:r.body,icon:'icon-180.png'})}catch(e){}},ms))})};
+/* real push via the Cloudflare server (works with the app closed) */
+const PUSH_URL='';
+const CANPUSH=!!PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&NOTIF;
+const pid=()=>{let i=load('w.pid','');if(!i){i=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());put('w.pid',i)}return i};
+const remSig=()=>JSON.stringify([LOC.lat,LOC.lng,PM]);
+const u8=k=>{const p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const pushSync=async(sub)=>{const r=await fetch(PUSH_URL+'/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:pid(),sub:sub.toJSON(),rems:REMS(21).map(r=>({at:+r.at,t:r.title,b:r.body}))})});if(!r.ok)throw 0;
+try{const c=await caches.open('wird-push');await c.put('cfg',new Response(JSON.stringify({url:PUSH_URL,id:pid()})))}catch(e){}put('w.push',{on:1,ts:Date.now(),sig:remSig()})};
+const pushOn=async()=>{const reg=await navigator.serviceWorker.ready;const {key}=await (await fetch(PUSH_URL+'/vapid')).json();let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});await pushSync(sub)};
+const pushOff=async()=>{put('w.push',{on:0});try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}try{await fetch(PUSH_URL+'/unsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:pid()})})}catch(e){}};
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+$('remOn').addEventListener('click',async()=>{const msg=t=>{$('remMsg').textContent=t};
+if(!NOTIF||(PUSH_URL&&!('PushManager' in window))){msg(/iP(hone|ad|od)/.test(navigator.userAgent)&&!STANDALONE?'في الآيفون: ثبّت التطبيق على الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية)، وافتحه منها، ثم فعّل الإشعارات.':'الإشعارات غير مدعومة هنا، استخدم التقويم.');return}
+const on=Notification.permission==='granted'&&load('w.notif',0);
+if(on){put('w.notif',0);if(CANPUSH)await pushOff();remArm();remDraw();msg('أُوقفت الإشعارات.');return}
+const pm=await Notification.requestPermission();if(pm!=='granted'){msg('لم يُسمح بالإشعارات. فعّلها من الإعدادات ← الإشعارات ← وِرد اليوم.');return}
+put('w.notif',1);if(CANPUSH){msg('جارٍ التفعيل…');try{await pushOn();msg('تم. ستصلك التذكيرات حتى والتطبيق مقفل.')}catch(e){msg('فُعّلت داخل التطبيق فقط، وتعذّر الاتصال بخادم التنبيهات. تأكد من الإنترنت وحاول مرة أخرى.')}}else msg('تم تفعيل الإشعارات.');remArm();remDraw()});
+if(PUSH_URL)$('remNote').textContent='تصلك التذكيرات حتى والتطبيق مقفل. في الآيفون: ثبّت التطبيق على الشاشة الرئيسية وافتحه منها، ثم اضغط «تفعيل الإشعارات».';
+/* keep the server schedule fresh (every 3 days, or after location/method change) */
+if(CANPUSH&&Notification.permission==='granted'&&load('w.notif',0)){const ps=load('w.push',{});if(!ps.on||Date.now()-(ps.ts||0)>3*864e5||ps.sig!==remSig())navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>sub?pushSync(sub):pushOn()).catch(()=>{})}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)remArm()});
 if(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())$('remSet').hidden=true;else{remDraw();remArm()}
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
