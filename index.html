@@ -1386,14 +1386,14 @@ const NOTIF='Notification' in window;let remT=[];
 const remDraw=()=>{const on=NOTIF&&Notification.permission==='granted'&&load('w.notif',0);$('remOn').textContent=on?'إيقاف الإشعارات':'تفعيل الإشعارات';$('remOn').classList.toggle('pri',!on)};
 const remArm=()=>{remT.forEach(clearTimeout);remT=[];if(typeof CANPUSH!=='undefined'&&CANPUSH)return;if(!(NOTIF&&Notification.permission==='granted'&&load('w.notif',0)))return;REMS(2).forEach(r=>{const ms=r.at-new Date();if(ms>0&&ms<2**31-1)remT.push(setTimeout(async()=>{try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)reg.showNotification(r.title,{body:r.body,icon:'icon-180.png',tag:'wird'+r.id});else new Notification(r.title,{body:r.body,icon:'icon-180.png'})}catch(e){}},ms))})};
 /* real push via the Cloudflare server (works with the app closed) */
-const PUSH_URL='';
+const PUSH_URL='https://wird-push.sb99mh.workers.dev';
 const CANPUSH=!!PUSH_URL&&'serviceWorker' in navigator&&'PushManager' in window&&NOTIF;
 const pid=()=>{let i=load('w.pid','');if(!i){i=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());put('w.pid',i)}return i};
 const remSig=()=>JSON.stringify([LOC.lat,LOC.lng,PM]);
 const u8=k=>{const p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
-const pushSync=async(sub)=>{const r=await fetch(PUSH_URL+'/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:pid(),sub:sub.toJSON(),rems:REMS(21).map(r=>({at:+r.at,t:r.title,b:r.body}))})});if(!r.ok)throw 0;
+const pushSync=async(sub,test)=>{const rs=REMS(21).map(r=>({at:+r.at,t:r.title,b:r.body}));if(test)rs.unshift({at:Date.now()+60e3,t:'وِرد اليوم',b:'تم تفعيل التنبيهات، ستصلك تذكيرات الأذكار في أوقاتها بإذن الله'});const r=await fetch(PUSH_URL+'/sub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:pid(),sub:sub.toJSON(),rems:rs})});if(!r.ok)throw 0;
 try{const c=await caches.open('wird-push');await c.put('cfg',new Response(JSON.stringify({url:PUSH_URL,id:pid()})))}catch(e){}put('w.push',{on:1,ts:Date.now(),sig:remSig()})};
-const pushOn=async()=>{const reg=await navigator.serviceWorker.ready;const {key}=await (await fetch(PUSH_URL+'/vapid')).json();let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});await pushSync(sub)};
+const pushOn=async()=>{const reg=await navigator.serviceWorker.ready;const {key}=await (await fetch(PUSH_URL+'/vapid')).json();let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(key)});await pushSync(sub,1)};
 const pushOff=async()=>{put('w.push',{on:0});try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}try{await fetch(PUSH_URL+'/unsub',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:pid()})})}catch(e){}};
 const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 $('remOn').addEventListener('click',async()=>{const msg=t=>{$('remMsg').textContent=t};
@@ -1401,7 +1401,7 @@ if(!NOTIF||(PUSH_URL&&!('PushManager' in window))){msg(/iP(hone|ad|od)/.test(nav
 const on=Notification.permission==='granted'&&load('w.notif',0);
 if(on){put('w.notif',0);if(CANPUSH)await pushOff();remArm();remDraw();msg('أُوقفت الإشعارات.');return}
 const pm=await Notification.requestPermission();if(pm!=='granted'){msg('لم يُسمح بالإشعارات. فعّلها من الإعدادات ← الإشعارات ← وِرد اليوم.');return}
-put('w.notif',1);if(CANPUSH){msg('جارٍ التفعيل…');try{await pushOn();msg('تم. ستصلك التذكيرات حتى والتطبيق مقفل.')}catch(e){msg('فُعّلت داخل التطبيق فقط، وتعذّر الاتصال بخادم التنبيهات. تأكد من الإنترنت وحاول مرة أخرى.')}}else msg('تم تفعيل الإشعارات.');remArm();remDraw()});
+put('w.notif',1);if(CANPUSH){msg('جارٍ التفعيل…');try{await pushOn();msg('تم ✓ سيصلك إشعار تجريبي خلال ٥ دقائق تقريبًا، وبعدها التذكيرات في أوقاتها حتى والتطبيق مقفل.')}catch(e){msg('فُعّلت داخل التطبيق فقط، وتعذّر الاتصال بخادم التنبيهات. تأكد من الإنترنت وحاول مرة أخرى.')}}else msg('تم تفعيل الإشعارات.');remArm();remDraw()});
 if(PUSH_URL)$('remNote').textContent='تصلك التذكيرات حتى والتطبيق مقفل. في الآيفون: ثبّت التطبيق على الشاشة الرئيسية وافتحه منها، ثم اضغط «تفعيل الإشعارات».';
 /* keep the server schedule fresh (every 3 days, or after location/method change) */
 if(CANPUSH&&Notification.permission==='granted'&&load('w.notif',0)){const ps=load('w.push',{});if(!ps.on||Date.now()-(ps.ts||0)>3*864e5||ps.sig!==remSig())navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>sub?pushSync(sub):pushOn()).catch(()=>{})}
