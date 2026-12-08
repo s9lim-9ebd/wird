@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><defs>
+<radialGradient id="ga" cx="50%" cy="35%" r="80%"><stop offset="0" stop-color="#1a7a5e"/><stop offset="1" stop-color="#093528"/></radialGradient>
+<linearGradient id="ia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dc9f"/><stop offset="1" stop-color="#b8893d"/></linearGradient>
+<pattern id="pa" width="128" height="128" patternUnits="userSpaceOnUse"><path d="M64 0 L80 48 L128 64 L80 80 L64 128 L48 80 L0 64 L48 48Z" fill="none" stroke="rgba(255,255,255,.045)" stroke-width="3"/></pattern></defs>
+<rect width="1024" height="1024" fill="url(#ga)"/><rect width="1024" height="1024" fill="url(#pa)"/>
+<g transform="translate(18 -10)" stroke="url(#ia)" stroke-width="64" stroke-linecap="round" stroke-linejoin="round">
+<!-- و -->
+<circle cx="700" cy="455" r="62" fill="none"/>
+<path d="M760 470 C 772 590 700 690 560 712" fill="none"/>
+<!-- ر -->
+<path d="M548 470 C 556 570 505 650 395 690" fill="none"/>
+<!-- د -->
+<path d="M318 380 C 372 420 392 470 382 530 L 250 530" fill="none"/>
+</g>
+<circle cx="512" cy="512" r="420" fill="none" stroke="#d8b46a" stroke-opacity=".35" stroke-width="6" stroke-dasharray="2 22" stroke-linecap="round"/>
+</svg>
