@@ -105,7 +105,8 @@ main{padding:0 0 40px}
 .qprog{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .qrow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--panel)}
 .qrow>div{flex:1}.qrow b{display:block;font-size:16px;color:var(--g)}.qrow small{color:var(--mute);font-size:12px}
-.qrow[data-open]{cursor:pointer}.qopen{display:block;font-size:13px;font-weight:700;color:var(--g);text-decoration:underline;text-underline-offset:4px;margin-top:2px}
+.qrow[data-open]{cursor:pointer}
+.chk.prf{border:1.5px solid var(--gold)}.prd{display:flex;gap:4px;margin:6px 0 4px}.prd i{width:24px;height:6px;border-radius:4px;background:var(--line)}.prd i.on{background:var(--g)}.qopen{display:block;font-size:13px;font-weight:700;color:var(--g);text-decoration:underline;text-underline-offset:4px;margin-top:2px}
 .qic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card);font-size:18px;flex:none}
 .qch{border:0;background:none;color:var(--gold);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}
 .qsheet{position:fixed;inset:0;z-index:70;background:rgba(10,30,22,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -748,9 +749,12 @@ $('ringLbl').innerHTML=`<b>${ar(done)}</b>من ${ar(tot)}`;
 const s=streak();$('streak').innerHTML=`<svg width="12" height="12"><use href="#star"/></svg>${s?`ملتزم منذ ${ar(s)} ${plural(s)}`:'ابدأ سلسلة الالتزام اليوم'}`;
 const order=[...items.filter(x=>x.s>=nowSlot),...items.filter(x=>x.s<nowSlot)];const nx=order.find(x=>!d.t[x.id]);
 $('next').innerHTML=nx?`<p class="k" style="margin:0">التالي · ${SLOTS[nx.s]}</p><h3>${esc(nx.a)}</h3><p class="mute" style="margin:0">${nx.d?nx.b:esc(nx.b||'')}</p><div class="acts"><button class="btn pri" data-done="${nx.id}">تم، الحمد لله</button></div>`:`<div style="text-align:center"><p class="k" style="margin:0">${STAR.replace('<svg>','<svg width="18" height="18" style="color:var(--gold)">')}</p><h3>أتممت ورد اليوم</h3><p class="mute" style="margin:0">تقبّل الله منك، وجعله في ميزانك.</p></div>`};
+const PRL=()=>now<T0.fajr?4:now<T0.dhuhr?0:now<T0.asr?1:now<T0.maghrib?2:now<T0.isha?3:4;
+const q15html=d=>{let ok=[];try{ok=[0,1,2,3,4].map(k=>prDone(d,k))}catch(e){ok=[0,0,0,0,0]}const n=ok.filter(Boolean).length,k=PRL(),nx=ok[k]?ok.findIndex((v,i)=>!v&&i>k):k,pr=['الفجر','الظهر','العصر','المغرب','العشاء'];
+return {t:`أذكار بعد الصلاة · ${ar(n)} من ٥`,b:`<span class="prd">${ok.map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`+(n>=5?'أتممتها للصلوات الخمس، تقبّل الله':`<a href="#adhkar" data-go="salah" data-prs="${nx<0?k:nx}">افتح أذكار بعد ${pr[nx<0?k:nx]}</a> · تظهر معك في كل وقت`)}};
 const drawSlots=()=>{const d=day();
-$('slots').innerHTML=SLOTS.map((t,si)=>{const its=items.filter(x=>x.s===si);if(!its.length)return '';const dn=its.filter(x=>d.t[x.id]).length,full=dn===its.length;
-return `<div class="slot${si===nowSlot?' now':''}${full?' full':''}"><span class="node">${full?'<svg><use href="#tick"/></svg>':''}</span><h3><span>${t}${si===nowSlot?' <small>الآن</small>':''}<span class="tmr">${SLOTD[si]} · ${fmt(BND[si])} – ${fmt(BND[si+1])}</span></span><span class="c">${ar(dn)} من ${ar(its.length)}</span></h3>${its.map(x=>`<label class="chk" for="${x.id}"><input type="checkbox" id="${x.id}" ${d.t[x.id]?'checked':''}><span class="tx"><b>${esc(x.a)}</b><span>${x.d?x.b:esc(x.b||'')}</span></span><button type="button" class="del" data-del="${x.id}" aria-label="حذف ${esc(x.a)}">×</button></label>`).join('')}</div>`}).join('');
+$('slots').innerHTML=SLOTS.map((t,si)=>{const its=items.filter(x=>(x.id==='q15'?nowSlot:x.s)===si);if(!its.length)return '';const dn=its.filter(x=>d.t[x.id]).length,full=dn===its.length;
+return `<div class="slot${si===nowSlot?' now':''}${full?' full':''}"><span class="node">${full?'<svg><use href="#tick"/></svg>':''}</span><h3><span>${t}${si===nowSlot?' <small>الآن</small>':''}<span class="tmr">${SLOTD[si]} · ${fmt(BND[si])} – ${fmt(BND[si+1])}</span></span><span class="c">${ar(dn)} من ${ar(its.length)}</span></h3>${its.map(x=>{const Q=x.id==='q15'?q15html(d):null;return `<label class="chk${Q?' prf':''}" for="${x.id}"><input type="checkbox" id="${x.id}" ${d.t[x.id]?'checked':''}><span class="tx"><b>${Q?Q.t:esc(x.a)}</b><span>${Q?Q.b:x.d?x.b:esc(x.b||'')}</span></span><button type="button" class="del" data-del="${x.id}" aria-label="حذف ${esc(x.a)}">×</button></label>`}).join('')}</div>`}).join('');
 drawHero();drawWeek();READY&&checkBadges()};
 $('slots').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;day().t[e.target.id]=e.target.checked;stamp();drawSlots()});
 $('slots').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;e.preventDefault();items=items.filter(x=>x.id!==b.dataset.del);put('w.items',items);stamp();drawSlots()});
@@ -1384,7 +1388,7 @@ if(v==='baqara')drawB();
 document.querySelectorAll('[data-tab]').forEach(a=>a.setAttribute('aria-current',a.dataset.tab===tab?'page':'false'));
 if(v==='log')drawLog();if(v==='today')drawSlots();if(v==='baqara')drawB();if(v==='tasbih')drawT();if(v==='adhkar')drawDk();
 window.scrollTo(0,0)};
-document.addEventListener('click',e=>{const q=e.target.closest('[data-qm]');if(q){mode=q.dataset.qm;put('w.qm',mode)}const a=e.target.closest('[data-go],[data-ph]');if(!a)return;if(a.dataset.go){listMode=false;pick(a.dataset.go)}if(a.dataset.ph){tsb.p=+a.dataset.ph;tsb.n=0;$('tdone').textContent='';tsbFrom=a.closest('#slots,#v-today')?PHI[a.dataset.ph]||null:null;drawT()}});
+document.addEventListener('click',e=>{const q=e.target.closest('[data-qm]');if(q){mode=q.dataset.qm;put('w.qm',mode)}const a=e.target.closest('[data-go],[data-ph]');if(!a)return;if(a.dataset.go){listMode=false;if(a.dataset.prs!=null)PR=+a.dataset.prs;pick(a.dataset.go)}if(a.dataset.ph){tsb.p=+a.dataset.ph;tsb.n=0;$('tdone').textContent='';tsbFrom=a.closest('#slots,#v-today')?PHI[a.dataset.ph]||null:null;drawT()}});
 window.addEventListener('hashchange',route);
 const nextB=BND.find(b=>b>now);if(nextB&&nextB-now<864e5)setTimeout(()=>location.reload(),nextB-now+2000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-now>60*6e4)location.reload()});
