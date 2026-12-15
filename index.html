@@ -104,6 +104,7 @@ main{padding:0 0 40px}
 .qprog{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
 .qrow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--panel)}
 .qrow>div{flex:1}.qrow b{display:block;font-size:16px;color:var(--g)}.qrow small{color:var(--mute);font-size:12px}
+.qrow[data-open]{cursor:pointer}.qopen{display:block;font-size:13px;font-weight:700;color:var(--g);text-decoration:underline;text-underline-offset:4px;margin-top:2px}
 .qic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--card);font-size:18px;flex:none}
 .qch{border:0;background:none;color:var(--gold);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}
 .qsheet{position:fixed;inset:0;z-index:70;background:rgba(10,30,22,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -482,8 +483,8 @@ footer{color:var(--mute);font-size:13px;padding:10px 0 30px;text-align:center}
 <div class="card qb">
 <p class="qlab">🧠 حفظي</p>
 <label class="fl">السورة<select id="hfSur"></select></label>
-<div class="qrow"><span class="qic">📖</span><div><b id="hfNew"></b><small id="hfNewS"></small></div><button class="qch" data-pick="new">تغيير الصفحة</button></div>
-<div class="qrow"><span class="qic">🔁</span><div><b id="hfRev"></b><small id="hfRevS"></small></div><button class="qch" data-pick="rev">تغيير</button></div>
+<div class="qrow" data-open="new" role="link" tabindex="0"><span class="qic">📖</span><div><b id="hfNew"></b><small id="hfNewS"></small><span class="qopen">افتح الصفحة ←</span></div><button class="qch" data-pick="new">تغيير الصفحة</button></div>
+<div class="qrow" data-open="rev" role="link" tabindex="0"><span class="qic">🔁</span><div><b id="hfRev"></b><small id="hfRevS"></small><span class="qopen" id="hfRevO">افتح الصفحة ←</span></div><button class="qch" data-pick="rev">تغيير</button></div>
 <a class="btn pri qgo" id="hfGo" href="#hifz">احفظ</a><a class="btn qgo qo" id="hfRv" href="#review">راجع</a>
 <div class="bar"><i id="hfBar" style="background:var(--g)"></i></div><div class="qprog"><span id="hfP"></span><span id="hfP2"></span></div>
 </div>
@@ -954,7 +955,7 @@ const hfRevL=P=>hf.rp&&P.includes(hf.rp)?[hf.rp,...P.filter(p=>mem[p]===1&&p!==h
 const drawHf=async()=>{$('hfNew').textContent='…';
 try{const P=await surPages(hf.s),n=hfNewP(P),R=hfRevL(P),m2=P.filter(p=>mem[p]===2).length,m1=P.filter(p=>mem[p]===1).length;
 $('hfNew').textContent=n?`احفظ صفحة ${ar(n)}`:'حفظت السورة كاملة ✓';$('hfNewS').textContent=n?`سورة ${SUR[hf.s-1]}`:'ما شاء الله، تقبّل الله';$('hfGo').setAttribute('aria-disabled',!n);
-$('hfRev').textContent=R.length?(R.length===1?`راجع صفحة ${ar(R[0])}`:`راجع ${ar(R.length)} صفحات`):'لا مراجعة الآن';$('hfRevS').textContent=R.length>1?R.slice(0,6).map(ar).join('، ')+(R.length>6?'…':''):R.length?'':'اختر صفحة لمراجعتها من «تغيير»';$('hfRv').setAttribute('aria-disabled',!R.length);
+$('hfRev').textContent=R.length?(R.length===1?`راجع صفحة ${ar(R[0])}`:`راجع ${ar(R.length)} صفحات`):'لا مراجعة الآن';$('hfRevS').textContent=R.length>1?R.slice(0,6).map(ar).join('، ')+(R.length>6?'…':''):R.length?'':'اختر صفحة لمراجعتها من «تغيير»';$('hfRv').setAttribute('aria-disabled',!R.length);$('hfRevO').textContent=R.length?(R.length>1?'ابدأ المراجعة ←':'افتح الصفحة ←'):'اختر صفحة ←';$('hfNew').closest('.qrow').querySelector('.qopen').hidden=!n;
 $('hfBar').style.width=((m2+m1*.5)/P.length*100)+'%';$('hfP').textContent=`حفظت ${ar(m2)} من ${ar(P.length)} صفحة`;$('hfP2').textContent=m1?`${ar(m1)} للمراجعة`:''}
 catch(e){$('hfNew').textContent='تحتاج اتصالًا بالإنترنت أول مرة';$('hfNewS').textContent='';$('hfRev').textContent='';$('hfRevS').textContent=''}};
 $('wdK').addEventListener('click',()=>{if(wd.m==='kh')return;wd.m='kh';const d=day();delete d.k0;delete d.s0;saveDays();saveWd();drawB()});
@@ -970,6 +971,7 @@ $('pkGrid').innerHTML=P.map(p=>`<button class="${mem[p]?'m'+mem[p]:''}" data-pp=
 $('pkGo').textContent=pkM==='new'?`احفظ صفحة ${ar(pkSel)}`:`راجع صفحة ${ar(pkSel)}`;$('pkGo').href=pkM==='new'?'#hifz':'#review';
 $('pkPv').innerHTML='<small>جارٍ التحميل…</small>';try{const ay=(await getPage(pkSel)).filter(a=>!a[3]||a[3]===hf.s);$('pkPv').innerHTML=`<small>معاينة صفحة ${ar(pkSel)}</small>`+ay.slice(0,3).map(([n,t])=>`${n===1&&hf.s!==1&&hf.s!==9?noBsm(t):t} ﴿${ar(n)}﴾`).join(' ')}catch(e){$('pkPv').innerHTML='<small>المعاينة تحتاج إنترنت أول مرة</small>'}};
 document.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',async()=>{pkM=b.dataset.pick;try{const P=await surPages(hf.s);pkSel=pkM==='new'?(hfNewP(P)||P[0]):(hfRevL(P)[0]||P.find(p=>mem[p]===2)||P[0]);$('pk').hidden=false;pkDraw()}catch(e){toast('تحتاج اتصالًا بالإنترنت أول مرة')}}));
+document.querySelectorAll('[data-open]').forEach(r=>{const go=e=>{if(e.target.closest('[data-pick]'))return;if(e.type==='keydown'&&e.key!=='Enter')return;const k=r.dataset.open;if(k==='new'){if($('hfGo').getAttribute('aria-disabled')!=='true')location.hash='hifz'}else{if($('hfRv').getAttribute('aria-disabled')!=='true')location.hash='review';else r.querySelector('[data-pick]').click()}};r.addEventListener('click',go);r.addEventListener('keydown',go)});
 $('pkGrid').addEventListener('click',e=>{const b=e.target.closest('[data-pp]');if(!b)return;pkSel=+b.dataset.pp;pkDraw()});
 $('pkGo').addEventListener('click',()=>{if(pkM==='new')hf.np=pkSel;else hf.rp=pkSel;saveHf();$('pk').hidden=true});
 $('pkX').addEventListener('click',()=>{$('pk').hidden=true});$('pk').addEventListener('click',e=>{if(e.target.id==='pk')$('pk').hidden=true});
